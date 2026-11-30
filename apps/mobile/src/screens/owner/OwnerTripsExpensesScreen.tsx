@@ -12,6 +12,7 @@ import {
   TextInput,
   Platform,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '../../api/client';
 import { theme } from '../../constants/theme';
 import type { Trip, Expense, Vehicle, Driver, Company } from '../../types';
@@ -88,6 +89,7 @@ export const OwnerTripsExpensesScreen: React.FC<{ route?: any; navigation?: any 
   route,
   navigation,
 }) => {
+  const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<MainTab>('trips_expenses');
   const [recordFilter, setRecordFilter] = useState<RecordFilter>('all');
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>(route?.params?.vehicleId || 'all');
@@ -704,7 +706,7 @@ export const OwnerTripsExpensesScreen: React.FC<{ route?: any; navigation?: any 
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       {/* ── Top App Bar ─────────────────────────────────────────────────────── */}
       <View style={styles.topAppBar}>
         <View>

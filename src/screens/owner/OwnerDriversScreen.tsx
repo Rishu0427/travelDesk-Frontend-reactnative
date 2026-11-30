@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '../../api/client';
 import { theme } from '../../constants/theme';
 import type { Driver, Vehicle } from '../../types';
@@ -17,6 +18,7 @@ import { Users, Plus, Edit2, Trash2, Phone, Car, Award, ShieldCheck, Mail } from
 import { confirmAction } from '../../utils/alert';
 
 export const OwnerDriversScreen: React.FC = () => {
+  const insets = useSafeAreaInsets();
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -75,7 +77,7 @@ export const OwnerDriversScreen: React.FC = () => {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       {/* Top App Bar Header (MD3 64px) */}
       <View style={styles.topAppBar}>
         <View>

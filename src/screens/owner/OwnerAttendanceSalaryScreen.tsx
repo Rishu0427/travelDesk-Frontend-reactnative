@@ -12,6 +12,7 @@ import {
   FlatList,
   Platform,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '../../constants/theme';
 import { api } from '../../api/client';
 import type { Attendance, Salary, Driver, AttendanceType, SalaryPaymentStatus, Expense } from '../../types';
@@ -50,6 +51,7 @@ const MONTH_NAMES = [
 ];
 
 export const OwnerAttendanceSalaryScreen: React.FC = () => {
+  const insets = useSafeAreaInsets();
   const [activeSection, setActiveSection] = useState<'attendance' | 'salary'>('attendance');
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [loading, setLoading] = useState(true);
@@ -425,7 +427,7 @@ export const OwnerAttendanceSalaryScreen: React.FC = () => {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       {/* Top App Bar Header (MD3 64px) */}
       <View style={styles.topAppBar}>
         <View>

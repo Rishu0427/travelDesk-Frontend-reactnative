@@ -11,6 +11,7 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
 import { theme } from '../../constants/theme';
 import type { Role } from '../../types';
@@ -18,6 +19,7 @@ import { Car, ShieldCheck, UserCheck, Lock, Mail, Globe, Sparkles, AlertCircle, 
 import { api, getDefaultHost } from '../../api/client';
 
 export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
+  const insets = useSafeAreaInsets();
   const { login } = useAuth();
   const [role, setRole] = useState<Role>('OWNER');
   const [email, setEmail] = useState('');
@@ -127,7 +129,16 @@ export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
       style={styles.keyboardContainer}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          {
+            paddingTop: Math.max(insets.top + 16, theme.spacing.md),
+            paddingBottom: Math.max(insets.bottom + 16, theme.spacing.md),
+          },
+        ]}
+        keyboardShouldPersistTaps="handled"
+      >
         {/* Top Branding Card */}
         <View style={styles.brandContainer}>
           <View style={styles.brandIconWrap}>

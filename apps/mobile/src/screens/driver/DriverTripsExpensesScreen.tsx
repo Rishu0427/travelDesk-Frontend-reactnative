@@ -11,6 +11,7 @@ import {
   Platform,
   StatusBar,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../api/client';
@@ -77,6 +78,7 @@ interface GroupedFeed {
 }
 
 export const DriverTripsExpensesScreen: React.FC = () => {
+  const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
   const { user } = useAuth();
 
@@ -357,11 +359,11 @@ export const DriverTripsExpensesScreen: React.FC = () => {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingBottom: insets.bottom }]}>
       <StatusBar barStyle="dark-content" backgroundColor="#faf8ff" />
 
       {/* ── 1. Top Bar / App Header ────────────────────────────────────────── */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top, height: 60 + insets.top }]}>
         <View style={styles.headerLeft}>
           <TouchableOpacity
             style={styles.backBtn}
@@ -954,8 +956,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#faf8ff',
   },
   header: {
-    height: Platform.OS === 'ios' ? 96 : 64,
-    paddingTop: Platform.OS === 'ios' ? 44 : 0,
     backgroundColor: '#ffffff',
     flexDirection: 'row',
     alignItems: 'center',

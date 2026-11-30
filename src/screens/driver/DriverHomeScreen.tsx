@@ -10,6 +10,7 @@ import {
   Alert,
   Platform,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../api/client';
@@ -154,6 +155,7 @@ type FeedItem =
   | { type: 'expense'; date: string; rawDate: Date; data: Expense };
 
 export const DriverHomeScreen: React.FC = () => {
+  const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
   const { user, logout } = useAuth();
   const [language, setLanguage] = useState<'en' | 'hi'>('en');
@@ -341,7 +343,7 @@ export const DriverHomeScreen: React.FC = () => {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       {/* ── Top Header Bar ─────────────────────────────────────────────────── */}
       <View style={styles.topAppBar}>
         <View style={styles.headerLeft}>

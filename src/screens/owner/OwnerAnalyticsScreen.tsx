@@ -8,6 +8,7 @@ import {
   RefreshControl,
   ActivityIndicator,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '../../api/client';
 import { theme } from '../../constants/theme';
 import { useAuth } from '../../context/AuthContext';
@@ -30,6 +31,7 @@ import {
 import { ProfileModal } from '../../components/ProfileModal';
 
 export const OwnerAnalyticsScreen: React.FC<{ navigation?: any }> = ({ navigation }) => {
+  const insets = useSafeAreaInsets();
   const { user, logout } = useAuth();
   const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly'>('daily');
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
@@ -73,7 +75,7 @@ export const OwnerAnalyticsScreen: React.FC<{ navigation?: any }> = ({ navigatio
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       {/* Top App Bar Header (MD3 64px) */}
       <View style={styles.topAppBar}>
         <TouchableOpacity
