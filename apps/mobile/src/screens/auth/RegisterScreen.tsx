@@ -11,6 +11,7 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
 import { theme } from '../../constants/theme';
 import { ShieldCheck, Lock, Mail, User, Phone, ArrowLeft, Award, UserCheck } from 'lucide-react-native';
@@ -18,6 +19,7 @@ import { EmailOtpModal } from '../../components/EmailOtpModal';
 import type { Role } from '../../types';
 
 export const RegisterScreen: React.FC<{ navigation: any; route?: any }> = ({ navigation, route }) => {
+  const insets = useSafeAreaInsets();
   const { registerOwner, registerDriver, sendOtp } = useAuth();
 
   const initialRole: Role = route?.params?.role === 'DRIVER' ? 'DRIVER' : 'OWNER';
@@ -159,7 +161,16 @@ export const RegisterScreen: React.FC<{ navigation: any; route?: any }> = ({ nav
       style={styles.keyboardContainer}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          {
+            paddingTop: Math.max(insets.top + 16, theme.spacing.md),
+            paddingBottom: Math.max(insets.bottom + 16, theme.spacing.md),
+          },
+        ]}
+        keyboardShouldPersistTaps="handled"
+      >
         <TouchableOpacity
           style={styles.backBtn}
           onPress={() => navigation.goBack()}
@@ -461,16 +472,14 @@ const styles = StyleSheet.create({
   inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.borderLight,
-    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.surfaceLow,
+    borderRadius: theme.radius.lg,
     paddingHorizontal: 14,
     height: 48,
   },
   inputWrapError: {
-    borderColor: theme.colors.error,
     borderWidth: 1.5,
+    borderColor: theme.colors.error,
     backgroundColor: '#fffbfa',
   },
   requiredStar: {
@@ -509,7 +518,7 @@ const styles = StyleSheet.create({
     color: theme.colors.onSurface,
   },
   primaryBtn: {
-    height: 48,
+    height: 56,
     backgroundColor: theme.colors.primaryContainer,
     borderRadius: theme.radius.lg,
     alignItems: 'center',

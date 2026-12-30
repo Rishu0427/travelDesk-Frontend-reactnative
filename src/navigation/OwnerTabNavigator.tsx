@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Platform } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { OwnerAnalyticsScreen } from '../screens/owner/OwnerAnalyticsScreen';
 import { OwnerVehiclesScreen } from '../screens/owner/OwnerVehiclesScreen';
 import { OwnerDriversScreen } from '../screens/owner/OwnerDriversScreen';
@@ -32,6 +33,9 @@ const TabBarIconWrapper = ({
 };
 
 export const OwnerTabNavigator: React.FC = () => {
+  const insets = useSafeAreaInsets();
+  const bottomInset = insets.bottom;
+
   return (
     <Tab.Navigator
       screenOptions={{
@@ -40,9 +44,9 @@ export const OwnerTabNavigator: React.FC = () => {
           backgroundColor: theme.colors.surface,
           borderTopColor: theme.colors.borderLight,
           borderTopWidth: 1,
-          height: 68,
-          paddingBottom: 10,
-          paddingTop: 8,
+          height: 60 + bottomInset,
+          paddingBottom: bottomInset > 0 ? bottomInset : 8,
+          paddingTop: 6,
           ...theme.shadows.level1,
         },
         tabBarActiveTintColor: theme.colors.primaryContainer,
