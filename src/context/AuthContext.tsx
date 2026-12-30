@@ -16,10 +16,18 @@ interface AuthContextType {
     otp?: string;
     ownerId?: string;
   }) => Promise<void>;
-  sendOtp: (data: { email: string; purpose: 'OWNER_REGISTRATION' | 'DRIVER_REGISTRATION'; name?: string }) => Promise<{
+  sendOtp: (data: {
+    email: string;
+    purpose: 'OWNER_REGISTRATION' | 'DRIVER_REGISTRATION' | 'OWNER_PASSWORD_RESET' | 'DRIVER_PASSWORD_RESET';
+    name?: string;
+  }) => Promise<{
     success: boolean;
     message: string;
     devOtp?: string;
+  }>;
+  resetPassword: (data: { email: string; role: Role; otp: string; newPassword: string }) => Promise<{
+    success: boolean;
+    message: string;
   }>;
   logout: () => Promise<void>;
   updateUser: (updatedUser: Partial<User>) => void;
@@ -89,8 +97,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const sendOtp = async (data: { email: string; purpose: 'OWNER_REGISTRATION' | 'DRIVER_REGISTRATION'; name?: string }) => {
+  const sendOtp = async (data: {
+    email: string;
+    purpose: 'OWNER_REGISTRATION' | 'DRIVER_REGISTRATION' | 'OWNER_PASSWORD_RESET' | 'DRIVER_PASSWORD_RESET';
+    name?: string;
+  }) => {
     return api.sendOtp(data);
+  };
+
+  const resetPassword = async (data: { email: string; role: Role; otp: string; newPassword: string }) => {
+    return api.resetPassword(data);
   };
 
   const logout = async () => {
@@ -122,6 +138,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         registerOwner,
         registerDriver,
         sendOtp,
+        resetPassword,
         logout,
         updateUser,
         refreshUser,

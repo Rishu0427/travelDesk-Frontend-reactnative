@@ -122,10 +122,6 @@ class ApiClient {
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      if (response.status === 401 && !endpoint.includes('/auth/login')) {
-        await AsyncStorage.removeItem('fleet_access_token');
-        await AsyncStorage.removeItem('fleet_user');
-      }
       const error: any = new Error(data.message || `Request failed with status ${response.status}`);
       error.status = response.status;
       error.errorType = data.errorType;
@@ -138,8 +134,19 @@ class ApiClient {
   }
 
   // Auth
-  async sendOtp(data: { email: string; purpose: 'OWNER_REGISTRATION' | 'DRIVER_REGISTRATION'; name?: string }) {
+  async sendOtp(data: {
+    email: string;
+    purpose: 'OWNER_REGISTRATION' | 'DRIVER_REGISTRATION' | 'OWNER_PASSWORD_RESET' | 'DRIVER_PASSWORD_RESET';
+    name?: string;
+  }) {
     return this.request<{ success: boolean; message: string; devOtp?: string }>('/auth/send-otp', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async resetPassword(data: { email: string; role: Role; otp: string; newPassword: string }) {
+    return this.request<{ success: boolean; message: string }>('/auth/reset-password', {
       method: 'POST',
       body: JSON.stringify(data),
     });

@@ -15,8 +15,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
 import { theme } from '../../constants/theme';
 import type { Role } from '../../types';
-import { Car, ShieldCheck, UserCheck, Lock, Mail, Globe, Sparkles, AlertCircle, ShieldAlert } from 'lucide-react-native';
-import { api, getDefaultHost } from '../../api/client';
+import { Car, ShieldCheck, UserCheck, Lock, Mail, Sparkles, AlertCircle, ShieldAlert } from 'lucide-react-native';
+import { ForgotPasswordModal } from '../../components/ForgotPasswordModal';
 
 export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
@@ -25,8 +25,7 @@ export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [showHostConfig, setShowHostConfig] = useState(false);
-  const [customHost, setCustomHost] = useState(getDefaultHost());
+  const [forgotModalVisible, setForgotModalVisible] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
 
   const handleRoleChange = (newRole: Role) => {
@@ -118,10 +117,12 @@ export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     }
   };
 
-  const handleSaveHost = async () => {
-    await api.setCustomHost(customHost.trim());
-    setShowHostConfig(false);
-    Alert.alert('Configuration Saved', 'API Endpoint updated to: ' + customHost.trim());
+  const handleForgotPasswordSuccess = (resetEmail: string, resetRole: Role) => {
+    setForgotModalVisible(false);
+    setRole(resetRole);
+    setEmail(resetEmail);
+    setPassword('');
+    setErrors({});
   };
 
   return (
@@ -240,9 +241,18 @@ export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
 
           {/* Password Input */}
           <View style={styles.fieldGroup}>
-            <Text style={styles.inputLabel}>
-              Password <Text style={styles.requiredStar}>*</Text>
-            </Text>
+            <View style={styles.labelRow}>
+              <Text style={[styles.inputLabel, styles.labelNoMargin]}>
+                Password <Text style={styles.requiredStar}>*</Text>
+              </Text>
+              <TouchableOpacity
+                onPress={() => setForgotModalVisible(true)}
+                activeOpacity={0.7}
+                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+              >
+                <Text style={styles.forgotPasswordLink}>Forgot Password?</Text>
+              </TouchableOpacity>
+            </View>
             <View style={[styles.inputWrap, errors.password ? styles.inputWrapError : null]}>
               <Lock size={18} color={errors.password ? theme.colors.error : theme.colors.outline} style={styles.inputIcon} />
               <TextInput
@@ -300,38 +310,13 @@ export const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
           )}
         </View>
 
-        {/* Server Connection Settings */}
-        <View style={styles.serverConfigContainer}>
-          <TouchableOpacity
-            style={styles.serverToggle}
-            onPress={() => setShowHostConfig(!showHostConfig)}
-          >
-            <Globe size={14} color={theme.colors.onSurfaceVariant} />
-            <Text style={styles.serverToggleText}>
-              Backend Server Endpoint ({Platform.OS.toUpperCase()})
-            </Text>
-          </TouchableOpacity>
-
-          {showHostConfig && (
-            <View style={styles.serverCard}>
-              <Text style={styles.serverNote}>
-                Current endpoint used for API requests. You can customize this if testing on a
-                physical mobile device on the same local Wi-Fi.
-              </Text>
-              <TextInput
-                style={styles.serverInput}
-                value={customHost}
-                onChangeText={setCustomHost}
-                placeholder="http://192.168.1.x:8080/api"
-                placeholderTextColor={theme.colors.outline}
-                autoCapitalize="none"
-              />
-              <TouchableOpacity style={styles.serverSaveBtn} onPress={handleSaveHost}>
-                <Text style={styles.serverSaveBtnText}>Save Endpoint</Text>
-              </TouchableOpacity>
-            </View>
-          )}
-        </View>
+        <ForgotPasswordModal
+          visible={forgotModalVisible}
+          initialEmail={email}
+          initialRole={role}
+          onClose={() => setForgotModalVisible(false)}
+          onSuccess={handleForgotPasswordSuccess}
+        />
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -527,59 +512,23 @@ const styles = StyleSheet.create({
     ...theme.typography.bodyMd,
     color: theme.colors.onSurfaceVariant,
   },
-  registerLink: {
-    ...theme.typography.bodyMd,
+  labelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+  },
+  labelNoMargin: {
+    marginBottom: 0,
+  },
+  forgotPasswordLink: {
+    ...theme.typography.labelMd,
     color: theme.colors.primaryContainer,
     fontWeight: '600',
   },
-  serverConfigContainer: {
-    marginTop: theme.spacing.lg,
-  },
-  serverToggle: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 8,
-  },
-  serverToggleText: {
+  registerLink: {
     ...theme.typography.bodyMd,
-    fontSize: 12,
-    color: theme.colors.onSurfaceVariant,
-  },
-  serverCard: {
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
-    marginTop: 6,
-    borderWidth: 1,
-    borderColor: theme.colors.borderLight,
-  },
-  serverNote: {
-    ...theme.typography.bodyMd,
-    fontSize: 12,
-    color: theme.colors.onSurfaceVariant,
-    marginBottom: 8,
-  },
-  serverInput: {
-    borderWidth: 1,
-    borderColor: theme.colors.borderLight,
-    borderRadius: theme.radius.sm,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    ...theme.typography.bodyMd,
-    color: theme.colors.onSurface,
-    marginBottom: 8,
-  },
-  serverSaveBtn: {
-    backgroundColor: theme.colors.surfaceContainer,
-    paddingVertical: 8,
-    alignItems: 'center',
-    borderRadius: theme.radius.sm,
-  },
-  serverSaveBtnText: {
-    ...theme.typography.labelMd,
-    color: theme.colors.primary,
+    color: theme.colors.primaryContainer,
     fontWeight: '600',
   },
 });
